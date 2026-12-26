@@ -1,0 +1,24 @@
+# Khóa bảo mật, tài khoản quản trị tự sinh & dữ liệu runtime
+runtime/
+backups/
+releases/
+**/bootstrap-admin.txt
+
+# Cơ sở dữ liệu & trạng thái mô phỏng runtime
+**/*.db
+**/*.db-*
+**/*checkpoint*.json
+grafana/data/
+influxdb/data/
+influxdb/config/
+mosquitto/data/
+mosquitto/log/
+fuxa/data/
+nodered/data/node_modules/
+nodered/data/.config*.json*
+nodered/data/.flows.json.backup
+
+# Tệp nén dung lượng lớn ngoài mã nguồn & bộ đệm Python
+*.snapshot.*.zip
+**/__pycache__/
+*.pyc

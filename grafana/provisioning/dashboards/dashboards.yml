@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: 'Industrial IoT & MES Dashboards'
+    orgId: 1
+    folder: 'Manufacturing'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

@@ -1,0 +1,22 @@
+{
+  "browser": {
+    "javascript_errors_observed": 0,
+    "oee_without_execution": "N/A",
+    "legacy_orders_dispatch_buttons": 0
+  },
+  "health": {
+    "mqtt_connected": true,
+    "last_status": 1791947798.165818,
+    "historian": "REACHABLE",
+    "last_error": null,
+    "data_age_seconds": 0.4077718257904053,
+    "data_quality": "GOOD",
+    "version": "1.1.0",
+    "accounting_policy": "BACKFLUSH_PER_ATTEMPT",
+    "oee_scope": "EXECUTION"
+  },
+  "api_tests_passed": 5,
+  "core_tests_passed": 17,
+  "isolated_mqtt_e2e": "PASS including restarts and duplicate completion",
+  "recorded_at": "2026-10-14T10:16:38.5113946+07:00"
+}

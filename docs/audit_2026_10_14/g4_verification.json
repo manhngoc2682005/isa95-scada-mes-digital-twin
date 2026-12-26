@@ -1,0 +1,41 @@
+{
+  "production_orders_preserved": true,
+  "inventory_preserved": true,
+  "stock_movements_preserved": true,
+  "lot_genealogy_preserved": true,
+  "users_preserved": true,
+  "material_lots_preserved": true,
+  "customer_orders_preserved": true,
+  "shipments_preserved": true,
+  "receipts_preserved": true,
+  "quality_decisions_preserved": true,
+  "executions_preserved": true,
+  "factory_executions_preserved": true,
+  "maintenance_jobs_preserved": true,
+  "shift_sessions_preserved": true,
+  "changeovers_preserved": true,
+  "integrity": "ok",
+  "foreign_key_errors": [],
+  "health": {
+    "mqtt_connected": true,
+    "last_status": 1792001158.371749,
+    "historian": "REACHABLE",
+    "last_error": null,
+    "data_age_seconds": 0.4796442985534668,
+    "data_quality": "GOOD",
+    "version": "1.4.0",
+    "accounting_policy": "LOT_BACKFLUSH_PER_ATTEMPT",
+    "oee_scope": "EXECUTION"
+  },
+  "trend_points": 131,
+  "active_alarms": 0,
+  "analytics_scope": "LIFETIME_OF_EXECUTIONS_CREATED_IN_WINDOW",
+  "verified_at": "2026-10-14T18:05:58.989484+00:00",
+  "tests": {
+    "python_suite": "56/56 passed",
+    "g4_after_refinement": "9/9 passed",
+    "twin_projection": "7 checks passed",
+    "http_mqtt": "PASS isolated G2/G3/G4 integration",
+    "scope": "Temporary test DB/topic/simulator; live business records unchanged"
+  }
+}

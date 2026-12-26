@@ -1,0 +1,249 @@
+{
+  "captured_at_utc": "2026-10-13T18:01:31.972419+00:00",
+  "method": "GET-only snapshot; AST-isolated source functions with fake MQTT and temporary SQLite",
+  "live": {
+    "status": {
+      "state": "IDLE",
+      "state_code": 3,
+      "order_id": "WO-SAMPLE-001",
+      "product_code": "PROD_WATER_500",
+      "temperature": 24.0,
+      "pressure": 2.0,
+      "tank_level": 85.0,
+      "motor_speed": 0.0,
+      "vibration": 0.123,
+      "energy_kw": 0.53,
+      "good_count": 0,
+      "scrap_count": 0,
+      "target_quantity": 500,
+      "cycle_time": 1.0,
+      "fault_code": 0,
+      "fault_reason": ""
+    },
+    "oee": {
+      "timestamp": "2026-10-13T18:01:32.026726+00:00",
+      "availability": 0.0,
+      "performance": 0.0,
+      "quality": 1.0,
+      "oee": 0.0,
+      "operating_time_sec": 0.0,
+      "downtime_sec": 0.0
+    },
+    "orders": [
+      {
+        "order_id": "WO-2026-001",
+        "product_code": "PROD_WATER_500",
+        "target_quantity": 500,
+        "produced_quantity": 0,
+        "scrap_quantity": 0,
+        "status": "IN_PROGRESS",
+        "created_at": "2026-09-24T10:17:12.627838+00:00",
+        "started_at": "2026-09-24T10:38:29.179536+00:00",
+        "completed_at": null,
+        "due_date": "2026-09-30 18:00:00"
+      },
+      {
+        "order_id": "WO-2026-002",
+        "product_code": "PROD_ENERGY_330",
+        "target_quantity": 800,
+        "produced_quantity": 0,
+        "scrap_quantity": 0,
+        "status": "IN_PROGRESS",
+        "created_at": "2026-09-24T10:17:12.627838+00:00",
+        "started_at": "2026-09-24T13:50:15.081235+00:00",
+        "completed_at": null,
+        "due_date": "2026-10-01 12:00:00"
+      },
+      {
+        "order_id": "WO-2026-003",
+        "product_code": "PROD_TEA_450",
+        "target_quantity": 400,
+        "produced_quantity": 400,
+        "scrap_quantity": 127,
+        "status": "COMPLETED",
+        "created_at": "2026-09-24T10:17:12.627838+00:00",
+        "started_at": "2026-09-24T14:48:18.134786+00:00",
+        "completed_at": "2026-09-24T14:57:55.182823+00:00",
+        "due_date": "2026-10-02 17:00:00"
+      }
+    ],
+    "inventory": [
+      {
+        "item_code": "RM_WATER_BULK",
+        "item_name": "Nước tinh khiết bồn trung gian",
+        "item_type": "RAW_MATERIAL",
+        "quantity": 49818.8,
+        "unit": "liters"
+      },
+      {
+        "item_code": "RM_PET_BOTTLE_500",
+        "item_name": "Vỏ chai PET 500ml",
+        "item_type": "PACKAGING",
+        "quantity": 9473.0,
+        "unit": "pieces"
+      },
+      {
+        "item_code": "RM_CAP_28MM",
+        "item_name": "Nắp chai tiêu chuẩn 28mm",
+        "item_type": "PACKAGING",
+        "quantity": 11473.0,
+        "unit": "pieces"
+      },
+      {
+        "item_code": "RM_LABEL_WATER",
+        "item_name": "Cuộn nhãn Nước khoáng 500ml",
+        "item_type": "PACKAGING",
+        "quantity": 8500.0,
+        "unit": "labels"
+      },
+      {
+        "item_code": "FG_WATER_500",
+        "item_name": "Thành phẩm Nước khoáng 500ml",
+        "item_type": "FINISHED_GOOD",
+        "quantity": 1600.0,
+        "unit": "bottles"
+      },
+      {
+        "item_code": "FG_ENERGY_330",
+        "item_name": "Thành phẩm Nước tăng lực 330ml",
+        "item_type": "FINISHED_GOOD",
+        "quantity": 850.0,
+        "unit": "cans"
+      }
+    ],
+    "genealogy": [
+      {
+        "lot_id": "LOT-WO-2026-003-1790261875",
+        "order_id": "WO-2026-003",
+        "product_code": "PROD_TEA_450",
+        "good_quantity": 400,
+        "scrap_quantity": 127,
+        "raw_material_used": "{\"raw_liquid_liters\": 202.0, \"bottles\": 400}",
+        "start_time": "2026-09-24T14:57:55.182823+00:00",
+        "end_time": "2026-09-24T14:57:55.182823+00:00",
+        "avg_oee": 0.85
+      }
+    ],
+    "downtime": [
+      {
+        "id": 7,
+        "order_id": "WO-2026-003",
+        "fault_code": 0,
+        "fault_reason": "Fault",
+        "start_time": "2026-09-24T15:46:30.508389+00:00",
+        "end_time": "2026-09-24T15:46:38.629077+00:00",
+        "duration_sec": 8.1206693649292
+      },
+      {
+        "id": 6,
+        "order_id": "WO-2026-003",
+        "fault_code": 999,
+        "fault_reason": "EMERGENCY STOP ACTIVATED",
+        "start_time": "2026-09-24T14:50:15.968501+00:00",
+        "end_time": "2026-09-24T14:50:21.508263+00:00",
+        "duration_sec": 5.539741277694702
+      },
+      {
+        "id": 5,
+        "order_id": "WO-2026-003",
+        "fault_code": 0,
+        "fault_reason": "Fault",
+        "start_time": "2026-09-24T14:50:01.208679+00:00",
+        "end_time": "2026-09-24T14:50:07.848282+00:00",
+        "duration_sec": 6.639590501785278
+      },
+      {
+        "id": 4,
+        "order_id": "WO-SAMPLE-001",
+        "fault_code": 0,
+        "fault_reason": "Fault",
+        "start_time": "2026-09-24T14:42:54.704588+00:00",
+        "end_time": "2026-09-24T14:43:46.991433+00:00",
+        "duration_sec": 52.28682827949524
+      },
+      {
+        "id": 3,
+        "order_id": "WO-SAMPLE-001",
+        "fault_code": 101,
+        "fault_reason": "BOTTLE_JAM",
+        "start_time": "2026-09-24T14:35:07.261196+00:00",
+        "end_time": "2026-09-24T14:35:13.343165+00:00",
+        "duration_sec": 6.0819432735443115
+      },
+      {
+        "id": 2,
+        "order_id": "WO-SAMPLE-001",
+        "fault_code": 999,
+        "fault_reason": "EMERGENCY STOP ACTIVATED",
+        "start_time": "2026-09-24T14:35:04.201375+00:00",
+        "end_time": "2026-09-24T14:35:05.178761+00:00",
+        "duration_sec": 0.9773597717285156
+      },
+      {
+        "id": 1,
+        "order_id": "WO-2026-002",
+        "fault_code": 0,
+        "fault_reason": "Fault",
+        "start_time": "2026-09-24T13:53:21.691864+00:00",
+        "end_time": "2026-09-24T13:53:29.297751+00:00",
+        "duration_sec": 7.605870008468628
+      }
+    ]
+  },
+  "reproductions": {
+    "tea_completion": {
+      "inventory_delta": {
+        "RM_WATER_BULK": -181.1999999999971,
+        "RM_PET_BOTTLE_500": -527.0,
+        "RM_CAP_28MM": -527.0,
+        "RM_LABEL_WATER": 0.0,
+        "FG_WATER_500": 400.0,
+        "FG_ENERGY_330": 0.0
+      },
+      "lot": {
+        "lot_id": "LOT-WO-2026-003-1791914492",
+        "order_id": "WO-2026-003",
+        "product_code": "PROD_TEA_450",
+        "good_quantity": 400,
+        "scrap_quantity": 127,
+        "raw_material_used": "{\"raw_liquid_liters\": 202.0, \"bottles\": 400}",
+        "start_time": "2026-10-13T18:01:32.175827+00:00",
+        "end_time": "2026-10-13T18:01:32.175827+00:00",
+        "avg_oee": 0.85
+      },
+      "defect_reproduced": true
+    },
+    "multiple_dispatch": {
+      "running_orders": [
+        "WO-2026-001",
+        "WO-2026-002"
+      ],
+      "published_messages": 6,
+      "defect_reproduced": true
+    },
+    "disconnected_publish": {
+      "fake_publish_rc": 4,
+      "api_result": {
+        "status": "SUCCESS",
+        "command": "START"
+      },
+      "defect_reproduced": true
+    },
+    "scrap_per_tick": {
+      "seed": 42,
+      "simulated_seconds": 600,
+      "tick_seconds": 0.05,
+      "nominal_bottles_per_min": 60,
+      "good": 610,
+      "scrap": 151,
+      "scrap_fraction": 0.19842312746386334,
+      "source_comment_expected_fraction": 0.015,
+      "defect_reproduced": true
+    }
+  },
+  "static_checks": {
+    "speed_setpoint_created": true,
+    "speed_setpoint_read": false,
+    "frontend_independent_reject_random": true
+  }
+}

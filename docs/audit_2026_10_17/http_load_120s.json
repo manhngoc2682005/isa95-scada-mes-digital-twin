@@ -1,0 +1,49 @@
+{
+  "scope": "READ_ONLY_HTTP_DEMO",
+  "requested_seconds": 120.0,
+  "elapsed_seconds": 120.08,
+  "clients": 6,
+  "interval_seconds_per_client": 0.5,
+  "requests": 1322,
+  "error_count": 0,
+  "error_examples": [],
+  "stale_status_samples": 0,
+  "endpoints": {
+    "/api/status": {
+      "count": 220,
+      "p95_ms": 32.0,
+      "max_ms": 172.0
+    },
+    "/api/oee": {
+      "count": 220,
+      "p95_ms": 47.0,
+      "max_ms": 172.0
+    },
+    "/api/orders": {
+      "count": 220,
+      "p95_ms": 47.0,
+      "max_ms": 172.0
+    },
+    "/api/ops/alarms": {
+      "count": 221,
+      "p95_ms": 47.0,
+      "max_ms": 172.0
+    },
+    "/api/ops/trends?hours=1": {
+      "count": 221,
+      "p95_ms": 141.0,
+      "max_ms": 266.0
+    },
+    "/api/ops/analytics": {
+      "count": 220,
+      "p95_ms": 47.0,
+      "max_ms": 172.0
+    }
+  },
+  "passed": true,
+  "two_hour_duration_met": false,
+  "full_AT17": false,
+  "limitations": [
+    "Does not prove production throughput, broker recovery, CPU/RAM stability or browser rendering latency."
+  ]
+}

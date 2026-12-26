@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống Điều hành Sản xuất | Giám sát &amp; Quản trị Nhà máy</title>
+  <link rel="stylesheet" href="/static/style.css?v=2.2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/cockpit.css?v=2.2">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="logo-icon">DC01</div>
+        <div class="brand-text">
+          <h1>HỆ THỐNG GIÁM SÁT VÀ ĐIỀU HÀNH SẢN XUẤT TÍCH HỢP</h1>
+          <p class="subtitle">Dây chuyền Chiết rót Chai PET 01 · Tích hợp Hai chiều Thời gian thực</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <div class="badge badge-warning" id="badge-mqtt">TRUYỀN THÔNG: CHƯA RÕ</div>
+        <div class="badge badge-info" id="badge-influx">LƯU TRỮ LỊCH SỬ: CHƯA RÕ</div>
+        <div class="badge badge-warning" id="badge-state">TRẠNG THÁI: CHỜ LỆNH</div>
+        <div class="badge badge-dark" id="live-clock">00:00:00</div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="dashboard-grid">
+      <section class="panel foundation-panel">
+        <div class="panel-header"><h2>XÁC THỰC &amp; QUẢN TRỊ VẬN HÀNH</h2><span class="badge badge-info">PHIÊN BẢN 1.4</span></div>
+        <div class="identity-bar">
+          <span id="identity-status" class="badge badge-info">Khách · Chỉ xem</span>
+          <form id="login-form" class="identity-form">
+            <input id="login-user" aria-label="Tài khoản" placeholder="Tài khoản" autocomplete="username" required maxlength="64">
+            <input id="login-password" aria-label="Mật khẩu" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+            <button class="btn btn-primary" type="submit">Đăng nhập</button>
+          </form>
+          <button id="logout-button" class="btn btn-secondary" type="button" hidden>Đăng xuất</button>
+        </div>
+        <p id="auth-feedback" role="status">Đăng nhập để lập kế hoạch hoặc điều khiển dây chuyền. Phiên làm việc có hiệu lực 8 giờ.</p>
+        <p>Dây chuyền PET · Giữ chỗ vật tư theo định mức · Tính hiệu suất theo lần chạy · Xác nhận lệnh hai chiều từ thiết bị</p>
+        <p class="muted">Lệnh cũ cần đối soát được giữ nguyên lịch sử. Sử dụng phân hệ Điều hành &amp; Kho vận để mở ca, duyệt chất lượng vật tư và lập lệnh mới.</p>
+        <p id="command-feedback" role="status" aria-live="polite">Chưa gửi lệnh điều khiển.</p>
+        <details open><summary>Lịch sử lệnh điều khiển gần nhất</summary><div id="command-history">Đang tải…</div></details>
+        <details><summary>Sổ nhật ký biến động kho</summary><div id="stock-ledger">Đang tải…</div></details>
+        <details id="admin-panel" hidden><summary>Quản trị tài khoản và nhật ký bảo mật</summary>
+          <form id="new-user-form" class="identity-form">
+            <input id="new-username" aria-label="Tài khoản mới" placeholder="Tài khoản mới" required minlength="3" maxlength="64">
+            <input id="new-password" aria-label="Mật khẩu mới" type="password" placeholder="Mật khẩu ≥ 12 ký tự" required minlength="12" autocomplete="new-password">
+            <select id="new-role" aria-label="Vai trò">
+              <option value="viewer">Giám sát (Chỉ xem)</option>
+              <option value="planner">Kế hoạch sản xuất</option>
+              <option value="operator">Vận hành dây chuyền</option>
+              <option value="admin">Quản trị hệ thống</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+          </form>
+          <button type="button" class="btn btn-secondary" id="refresh-audit">Làm mới nhật ký</button>
+          <div id="admin-records" class="audit-records"></div>
+        </details>
+      </section>
+      <section class="panel foundation-panel" id="factory-workspace"></section>
+
+      <!-- TOP COMMAND BAR -->
+      <section class="command-bar panel">
+        <div class="panel-header">
+          <h2>BẢNG LỆNH ĐIỀU KHIỂN DÂY CHUYỀN</h2>
+          <div class="quick-status" id="quick-order-info">Lệnh hiện tại: --</div>
+        </div>
+        <div class="button-group">
+          <button class="btn btn-primary" onclick="sendControl('START')">CHẠY CHUYỀN</button>
+          <button class="btn btn-warning" onclick="sendControl('PAUSE')">TẠM DỪNG</button>
+          <button class="btn btn-info" onclick="sendControl('RESUME')">TIẾP TỤC</button>
+          <button class="btn btn-secondary" onclick="sendControl('STOP')">DỪNG MÁY</button>
+          <button class="btn btn-secondary" onclick="sendControl('RESET')">ĐẶT LẠI</button>
+          <button class="btn btn-danger" onclick="sendControl('E_STOP')">DỪNG KHẨN CẤP</button>
+          <button class="btn btn-outline-warning" onclick="injectFault('BOTTLE_JAM')">MÔ PHỎNG KẸT CHAI</button>
+          <button class="btn btn-outline-success" onclick="sendControl('CLEAR_FAULT')">XÓA SỰ CỐ</button>
+        </div>
+      </section>
+
+      <!-- ROW 1: ANIMATED LINE & TELEMETRY -->
+      <div class="grid-2-col">
+        <!-- 3D Digital Twin & Visual Packaging Line -->
+        <section class="panel visual-line-panel">
+          <div class="panel-header">
+            <h2>MÔ PHỎNG DÂY CHUYỀN VẬT LÝ &amp; TRẠNG THÁI 5 TRẠM</h2>
+            <div class="twin-toolbar-actions">
+              <span class="tag-pill" id="line-speed-label">0 chai/phút</span>
+              <button class="btn btn-sm btn-outline-info active" onclick="toggleViewMode('3d')" id="btn-mode-3d">MÔ HÌNH 3D</button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="toggleViewMode('2d')" id="btn-mode-2d">SƠ ĐỒ 2D</button>
+              <label class="btn btn-sm btn-outline-secondary" style="cursor: pointer; margin-bottom: 0;" title="Nạp tệp mô hình 3D (.glb, .gltf)">
+                NẠP MÔ HÌNH 3D
+                <input type="file" id="glb-file-input" accept=".glb,.gltf" style="display: none;" onchange="loadCustomGLB(event)">
+              </label>
+              <button class="btn btn-sm btn-primary" onclick="window.twin3D?.toggleFullscreen()">TOÀN MÀN HÌNH</button>
+            </div>
+          </div>
+
+          <!-- 3D Digital Twin Viewport -->
+          <div id="factory-3d-wrap" class="factory-3d-wrapper">
+            <div class="camera-toolbar">
+              <span class="cam-title">GÓC NHÌN:</span>
+              <button class="cam-btn active" id="cam-btn-overview" onclick="set3DCamera('overview')">Toàn cảnh</button>
+              <button class="cam-btn" id="cam-btn-infeed" onclick="set3DCamera('infeed')">01 Cấp phôi</button>
+              <button class="cam-btn" id="cam-btn-filling" onclick="set3DCamera('filling')">02 Chiết rót</button>
+              <button class="cam-btn" id="cam-btn-capping" onclick="set3DCamera('capping')">03 Đóng nắp</button>
+              <button class="cam-btn" id="cam-btn-qc" onclick="set3DCamera('qc')">04 Kiểm tra CL</button>
+              <button class="cam-btn" id="cam-btn-packing" onclick="set3DCamera('packing')">05 Đóng thùng</button>
+              <button class="cam-btn" id="cam-btn-operator" onclick="set3DCamera('operator')">Vận hành</button>
+            </div>
+            <div id="factory-3d-canvas" class="factory-3d-canvas"></div>
+            <div class="twin-legend">
+              <span>[Chuột trái] Xoay góc nhìn</span>
+              <span>[Con lăn] Thu phóng</span>
+              <span>[Chuột phải] Kéo khung</span>
+              <span>[Nhấp máy] Xem thông số trạm</span>
+            </div>
+          </div>
+
+          <!-- 2D Schematic (Fallback / Alternative View) -->
+          <div class="line-schematic" id="line-schematic-2d" style="display: none;">
+            <div class="station" id="st-infeed">
+              <div class="st-icon">TRẠM 01</div>
+              <div class="st-name">Cấp phôi chai</div>
+              <div class="st-status" id="infeed-status">SẴN SÀNG</div>
+            </div>
+            <div class="conveyor-track"><div class="bottle-flow" id="bottle-flow-1"></div></div>
+            <div class="station" id="st-fill">
+              <div class="st-icon">TRẠM 02</div>
+              <div class="st-name">Chiết rót</div>
+              <div class="st-status" id="fill-status">500 ml</div>
+            </div>
+            <div class="conveyor-track"><div class="bottle-flow" id="bottle-flow-2"></div></div>
+            <div class="station" id="st-cap">
+              <div class="st-icon">TRẠM 03</div>
+              <div class="st-name">Đóng nắp</div>
+              <div class="st-status" id="cap-status">ĐẠT</div>
+            </div>
+            <div class="conveyor-track"><div class="bottle-flow" id="bottle-flow-3"></div></div>
+            <div class="station" id="st-qc">
+              <div class="st-icon">TRẠM 04</div>
+              <div class="st-name">Kiểm tra chất lượng</div>
+              <div class="st-status" id="qc-status">ĐANG ĐO</div>
+            </div>
+            <div class="conveyor-track"><div class="bottle-flow" id="bottle-flow-4"></div></div>
+            <div class="station" id="st-pack">
+              <div class="st-icon">TRẠM 05</div>
+              <div class="st-name">Đóng thùng</div>
+              <div class="st-status" id="pack-status">XẾP KIỆN</div>
+            </div>
+          </div>
+
+          <!-- Telemetry Counters -->
+          <div class="telemetry-bar">
+            <div class="tele-item">
+              <span class="tele-label">Nhiệt độ bồn</span>
+              <span class="tele-value" id="val-temp">-- °C</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Áp suất chiết</span>
+              <span class="tele-value" id="val-pressure">-- bar</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Mực dung dịch</span>
+              <span class="tele-value" id="val-tank">-- %</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Tốc độ động cơ</span>
+              <span class="tele-value" id="val-speed">-- v/phút</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Công suất điện</span>
+              <span class="tele-value" id="val-energy">-- kW</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- MES & OEE PANEL -->
+        <section class="panel oee-panel">
+          <div class="panel-header">
+            <h2>HIỆU SUẤT THIẾT BỊ TOÀN PHẦN</h2>
+            <span class="tag-pill" id="oee-scope">THEO LẦN CHẠY</span>
+          </div>
+
+          <!-- OEE Gauges -->
+          <div class="oee-grid">
+            <div class="oee-card oee-master">
+              <div class="oee-circle" id="circle-oee">
+                <span class="oee-num" id="val-oee">0%</span>
+              </div>
+              <div class="oee-title">HIỆU SUẤT TỔNG HỢP</div>
+            </div>
+            <div class="oee-card">
+              <div class="oee-circle mini" id="circle-a">
+                <span class="oee-num" id="val-a">0%</span>
+              </div>
+              <div class="oee-title">Độ sẵn sàng</div>
+            </div>
+            <div class="oee-card">
+              <div class="oee-circle mini" id="circle-p">
+                <span class="oee-num" id="val-p">0%</span>
+              </div>
+              <div class="oee-title">Hiệu suất chạy máy</div>
+            </div>
+            <div class="oee-card">
+              <div class="oee-circle mini" id="circle-q">
+                <span class="oee-num" id="val-q">0%</span>
+              </div>
+              <div class="oee-title">Tỷ lệ chất lượng</div>
+            </div>
+          </div>
+
+          <!-- Production Count Tracker -->
+          <div class="production-summary">
+            <div class="prod-stat">
+              <span class="p-label">Sản phẩm đạt</span>
+              <span class="p-val text-success" id="val-good">0</span>
+            </div>
+            <div class="prod-stat">
+              <span class="p-label">Phế phẩm</span>
+              <span class="p-val text-danger" id="val-scrap">0</span>
+            </div>
+            <div class="prod-stat">
+              <span class="p-label">Tổng sản lượng</span>
+              <span class="p-val" id="val-total">0</span>
+            </div>
+            <div class="prod-stat">
+              <span class="p-label">Mục tiêu kế hoạch</span>
+              <span class="p-val" id="val-target">500</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span>Tiến độ hoàn thành lệnh sản xuất</span>
+              <span id="val-progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ROW 2: ERP PRODUCTION PLANNING & DIGITAL TWIN -->
+      <div class="grid-2-col">
+        <!-- ERP Orders & Master Data -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>DANH SÁCH LỆNH SẢN XUẤT</h2>
+            <button class="btn btn-sm btn-primary" onclick="showCreateOrderModal()">+ TẠO LỆNH MỚI</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="orders-table">
+              <thead>
+                <tr>
+                  <th>Mã lệnh</th>
+                  <th>Sản phẩm</th>
+                  <th>Mục tiêu</th>
+                  <th>Thực tế</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Inventory Snapshot -->
+          <div class="panel-sub-section">
+            <h3>TỒN KHO NGUYÊN VẬT LIỆU &amp; THÀNH PHẨM</h3>
+            <div class="inventory-tags" id="inventory-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Digital Twin & What-If Simulation -->
+        <section class="panel twin-panel">
+          <div class="panel-header">
+            <h2>ĐỐI CHIẾU TIẾN ĐỘ &amp; PHÂN TÍCH GIẢ ĐỊNH</h2>
+            <span class="badge badge-info">KẾ HOẠCH &amp; THỰC TẾ</span>
+          </div>
+
+          <div class="twin-state-box">
+            <div class="twin-row">
+              <span>Độ lệch Kế hoạch so với Thực tế:</span>
+              <span class="twin-highlight" id="twin-delta-qty">0 chai</span>
+            </div>
+            <div class="twin-row">
+              <span>Dự báo thời điểm hoàn thành:</span>
+              <span class="twin-highlight" id="twin-etc">--:--:--</span>
+            </div>
+            <div class="twin-row">
+              <span>Trạng thái đồng bộ dữ liệu máy:</span>
+              <span id="twin-sync-status">CHƯA XÁC NHẬN</span>
+            </div>
+          </div>
+
+          <!-- What-If Form -->
+          <div class="whatif-form">
+            <h3>Mô phỏng Kịch bản Giả định Bù Tiến độ</h3>
+            <p class="muted">Đánh giá ảnh hưởng khi máy dừng đột xuất và đề xuất tốc độ chạy bù giờ cho lệnh đang thực hiện.</p>
+            <div class="form-row">
+              <label>Thời gian dừng sự cố giả lập (phút):</label>
+              <input type="number" id="whatif-downtime" value="15" min="1" max="180">
+            </div>
+            <div class="form-row">
+              <label>Tốc độ thiết kế dây chuyền (chai/phút):</label>
+              <input type="number" id="whatif-speed" value="60" min="20" max="120">
+            </div>
+            <button class="btn btn-primary w-100" onclick="runWhatIf()">TÍNH TOÁN PHƯƠNG ÁN BÙ TIẾN ĐỘ</button>
+
+            <div class="whatif-result" id="whatif-result" style="display: none;">
+              <div class="res-item">
+                <span>Thời gian kế hoạch ban đầu:</span>
+                <strong id="res-std-dur">-- phút</strong>
+              </div>
+              <div class="res-item">
+                <span>Thời gian sau sự cố:</span>
+                <strong class="text-danger" id="res-delayed-dur">-- phút</strong>
+              </div>
+              <div class="res-item">
+                <span>Tốc độ cần tăng để bù giờ:</span>
+                <strong class="text-warning" id="res-req-speed">-- chai/phút</strong>
+              </div>
+              <div class="res-recommendation" id="res-recommendation">--</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ROW 3: DOWNTIME TRACKER & LOT GENEALOGY -->
+      <div class="grid-2-col">
+        <!-- Downtime Log -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>NHẬT KÝ DỪNG MÁY &amp; SỰ CỐ</h2>
+            <span class="badge badge-warning" id="downtime-total-badge">Tổng dừng: 0 giây</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã lệnh</th>
+                  <th>Mã lỗi</th>
+                  <th>Nguyên nhân</th>
+                  <th>Thời điểm bắt đầu</th>
+                  <th>Thời lượng</th>
+                </tr>
+              </thead>
+              <tbody id="downtime-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Lot Genealogy & Traceability -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>TRUY XUẤT PHẢ HỆ LÔ HÀNG</h2>
+            <span class="badge badge-dark">TRUY XUẤT NGUỒN GỐC</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã lô</th>
+                  <th>Mã lệnh</th>
+                  <th>Sản phẩm</th>
+                  <th>Sản lượng</th>
+                  <th>Hiệu suất TB</th>
+                  <th>Ngày hoàn thành</th>
+                </tr>
+              </thead>
+              <tbody id="genealogy-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- FOOTER LINKS TO OTHER COMPONENTS -->
+      <footer class="system-links panel">
+        <div class="links-title">CỔNG KẾT NỐI CÁC PHÂN HỆ KỸ THUẬT</div>
+        <div class="links-container">
+          <a href="http://localhost:1881" target="_blank" class="sys-link">
+            <span class="sys-icon">:1881</span>
+            <div>
+              <strong>Màn hình Giám sát FUXA</strong>
+              <small>Sơ đồ trạm &amp; tín hiệu trực tiếp</small>
+            </div>
+          </a>
+          <a href="http://localhost:3000" target="_blank" class="sys-link">
+            <span class="sys-icon">:3000</span>
+            <div>
+              <strong>Bảng phân tích Grafana</strong>
+              <small>Đồ thị hiệu suất &amp; lịch sử dài hạn</small>
+            </div>
+          </a>
+          <a href="http://localhost:8086" target="_blank" class="sys-link">
+            <span class="sys-icon">:8086</span>
+            <div>
+              <strong>Kho lịch sử InfluxDB</strong>
+              <small>CSDL chuỗi thời gian</small>
+            </div>
+          </a>
+          <a href="http://localhost:1880" target="_blank" class="sys-link">
+            <span class="sys-icon">:1880</span>
+            <div>
+              <strong>Luồng tích hợp Node-RED</strong>
+              <small>Điều phối gói tin sự kiện</small>
+            </div>
+          </a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Create Order Modal -->
+  <div class="modal-backdrop" id="order-modal" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Tạo Lệnh Sản Xuất Mới</h3>
+        <button class="close-btn" onclick="closeCreateOrderModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Mã lệnh sản xuất:</label>
+          <input type="text" id="new-order-id" value="WO-2026-004">
+        </div>
+        <div class="form-group">
+          <label>Mặt hàng sản xuất:</label>
+          <select id="new-product-code">
+            <option value="PROD_WATER_500">Nước khoáng thiên nhiên 500ml</option>
+            <option value="PROD_ENERGY_330">Nước tăng lực lon 330ml</option>
+            <option value="PROD_TEA_450">Trà xanh đóng chai 450ml</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Số lượng kế hoạch (chai):</label>
+          <input type="number" id="new-target-qty" value="30" min="1" max="1000000">
+        </div>
+        <div class="form-group">
+          <label>Hạn hoàn thành:</label>
+          <input type="date" id="new-due-date">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCreateOrderModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="submitCreateOrder()">Tạo &amp; Lưu Lệnh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Digital Twin WebGL Engine -->
+  <script src="/static/libs/three.min.js"></script>
+  <script src="/static/libs/OrbitControls.js"></script>
+  <script src="/static/libs/GLTFLoader.js"></script>
+  <script src="/static/twin_state.js?v=2.2"></script>
+  <script src="/static/digital_twin_3d.js?v=2.2"></script>
+  <script src="/static/app.js?v=2.2"></script>
+  <script src="/static/factory.js?v=2.2"></script>
+  <script src="/static/cockpit.js?v=2.2"></script>
+</body>
+</html>

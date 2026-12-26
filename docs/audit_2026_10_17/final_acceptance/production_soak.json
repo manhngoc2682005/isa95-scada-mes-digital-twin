@@ -1,0 +1,187 @@
+{
+  "started_at": "2026-10-17T07:15:11.338233+00:00",
+  "finished_at": "2026-10-17T10:34:33.745163+00:00",
+  "elapsed_seconds": 11962.41,
+  "requested_seconds": 7200.0,
+  "checks": {
+    "two_hours_wall_clock": true,
+    "multiple_completed_batches": true,
+    "no_http_errors": true,
+    "no_unexpected_stale": true,
+    "p95_under_2s": true,
+    "resource_collection": false,
+    "memory_under_512mib": true,
+    "memory_growth_under_128mib": true,
+    "integrity_and_balances": true,
+    "no_pending_unknown_reservations": false,
+    "shipments_exactly_once": true,
+    "station_fault_test": true,
+    "broker_recovery_test": true
+  },
+  "passed": false,
+  "failure": "TimeoutError: Batch exceeded ten minutes",
+  "http": {
+    "/api/status": {
+      "requests": 1794,
+      "p95_ms": 47.0,
+      "max_ms": 2016.0
+    },
+    "/api/oee": {
+      "requests": 1795,
+      "p95_ms": 62.0,
+      "max_ms": 1406.0
+    },
+    "/api/orders": {
+      "requests": 1795,
+      "p95_ms": 63.0,
+      "max_ms": 2640.0
+    },
+    "/api/ops/alarms": {
+      "requests": 1796,
+      "p95_ms": 63.0,
+      "max_ms": 2000.0
+    },
+    "/api/ops/trends?hours=1": {
+      "requests": 1797,
+      "p95_ms": 94.0,
+      "max_ms": 2640.0
+    },
+    "/api/ops/analytics": {
+      "requests": 1796,
+      "p95_ms": 47.0,
+      "max_ms": 2640.0
+    }
+  },
+  "http_errors": [],
+  "expected_stale_samples": 148,
+  "unexpected_stale_samples": 0,
+  "resources": {
+    "g5acc_mes_erp": {
+      "samples": 30,
+      "max_memory_mib": 69.71,
+      "last_quarter_minus_first_quarter_mib": 8.06,
+      "max_cpu_percent": 16.62
+    },
+    "g5acc_simulator": {
+      "samples": 30,
+      "max_memory_mib": 107.3,
+      "last_quarter_minus_first_quarter_mib": 0.93,
+      "max_cpu_percent": 1.94
+    }
+  },
+  "resource_errors": [
+    "OperationalError: attempt to write a readonly database"
+  ],
+  "max_outbox_backlog": 0,
+  "batches": [
+    {
+      "order_id": "WO-G5-SO-001",
+      "execution_id": "19a1eb16-06e1-49e9-bfba-141b5a6e721f",
+      "product": "PROD_WATER_500",
+      "good": 180,
+      "scrap": 3,
+      "run_sec": 216.767220931999,
+      "elapsed_seconds": 221.09
+    },
+    {
+      "order_id": "WO-G5-SO-002",
+      "execution_id": "568633a8-ccc2-4cce-a816-5e2345dab69b",
+      "product": "PROD_TEA_450",
+      "good": 180,
+      "scrap": 3,
+      "run_sec": 209.540079585999,
+      "elapsed_seconds": 213.72
+    },
+    {
+      "order_id": "WO-G5-SO-003",
+      "execution_id": "9ed80aae-26ef-4bc4-853b-01ca24d28d68",
+      "product": "PROD_WATER_500",
+      "good": 180,
+      "scrap": 4,
+      "run_sec": 191.6165198399995,
+      "elapsed_seconds": 195.81
+    },
+    {
+      "order_id": "WO-G5-SO-004",
+      "execution_id": "5084824b-c669-4386-9a35-29c277c0e90e",
+      "product": "PROD_TEA_450",
+      "good": 180,
+      "scrap": 3,
+      "run_sec": 210.04027519600095,
+      "elapsed_seconds": 213.25
+    }
+  ],
+  "events": [
+    {
+      "event": "SHIFT_OPEN",
+      "elapsed_seconds": 0.62
+    },
+    {
+      "event": "BATCH_DISPATCH",
+      "elapsed_seconds": 2.17,
+      "order_id": "WO-G5-SO-001"
+    },
+    {
+      "event": "STATION_FAULT_RECOVERED",
+      "elapsed_seconds": 63.56
+    },
+    {
+      "event": "BATCH_SHIPPED",
+      "elapsed_seconds": 223.27,
+      "order_id": "WO-G5-SO-001",
+      "good": 180
+    },
+    {
+      "event": "BATCH_DISPATCH",
+      "elapsed_seconds": 223.98,
+      "order_id": "WO-G5-SO-002"
+    },
+    {
+      "event": "BROKER_OUTAGE_START",
+      "elapsed_seconds": 260.02
+    },
+    {
+      "event": "STALE_CONTROL_REJECTED",
+      "elapsed_seconds": 260.98
+    },
+    {
+      "event": "BROKER_RECOVERED",
+      "elapsed_seconds": 353.98,
+      "outage_to_recovery_seconds": 93.97
+    },
+    {
+      "event": "BATCH_SHIPPED",
+      "elapsed_seconds": 437.7,
+      "order_id": "WO-G5-SO-002",
+      "good": 180
+    },
+    {
+      "event": "BATCH_DISPATCH",
+      "elapsed_seconds": 438.5,
+      "order_id": "WO-G5-SO-003"
+    },
+    {
+      "event": "BATCH_SHIPPED",
+      "elapsed_seconds": 634.31,
+      "order_id": "WO-G5-SO-003",
+      "good": 180
+    },
+    {
+      "event": "BATCH_DISPATCH",
+      "elapsed_seconds": 635.06,
+      "order_id": "WO-G5-SO-004"
+    },
+    {
+      "event": "BATCH_SHIPPED",
+      "elapsed_seconds": 848.31,
+      "order_id": "WO-G5-SO-004",
+      "good": 180
+    },
+    {
+      "event": "BATCH_DISPATCH",
+      "elapsed_seconds": 849.14,
+      "order_id": "WO-G5-SO-005"
+    }
+  ],
+  "scope": "Real-time isolated production + six HTTP clients; API latency, not browser render latency."
+}

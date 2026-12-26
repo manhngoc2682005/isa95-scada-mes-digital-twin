@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const project=require('../static/twin_state.js');
+const p={data_quality:'GOOD',routing_version:'PET-5ST-V1',wip_count:37,buffers:[8,8,8,8],stations:['INFEED','FILLING','CAPPING','QC','PACKING'].map(station=>({station,busy:true,progress:.5}))};
+const original=JSON.stringify(p);
+assert.equal(project(p).length,37);
+assert.deepEqual(project(p),project(p));
+assert.equal(JSON.stringify(p),original);
+assert.equal(project({...p,data_quality:'STALE'}).length,0);
+assert.equal(project({...p,wip_count:99}).length,0);
+assert.equal(project({...p,routing_version:null}).length,0);
+assert.equal(project({...p,buffers:[0,0,0,0],stations:[],wip_count:0}).length,0);
+console.log('PASS: 7 WIP projection checks; repeatable, immutable, no synthetic actuals');

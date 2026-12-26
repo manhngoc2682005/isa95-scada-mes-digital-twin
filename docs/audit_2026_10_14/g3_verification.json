@@ -1,0 +1,34 @@
+{
+  "production_orders_preserved": true,
+  "inventory_preserved": true,
+  "stock_movements_preserved": true,
+  "lot_genealogy_preserved": true,
+  "users_preserved": true,
+  "integrity": "ok",
+  "foreign_key_errors": [],
+  "opening_lots": 6,
+  "balance_matches_lots": true,
+  "customer_orders_live_count": 0,
+  "receipts_live_count": 0,
+  "shipments_live_count": 0,
+  "factory_executions_live_count": 0,
+  "health": {
+    "mqtt_connected": true,
+    "last_status": 1791999380.658227,
+    "historian": "REACHABLE",
+    "last_error": null,
+    "data_age_seconds": 0.39026832580566406,
+    "data_quality": "GOOD",
+    "version": "1.3.0",
+    "accounting_policy": "LOT_BACKFLUSH_PER_ATTEMPT",
+    "oee_scope": "EXECUTION"
+  },
+  "available_stock_respects_hold": true,
+  "tests": {
+    "unit_api": "47 passed",
+    "e2e": "PASS SO/MRP/receipt/QC/routing/restart/shipment/recall/RBAC",
+    "browser": "Five G3 tabs; inspect separately in g3_cockpit.png",
+    "scope": "Isolated test DBs and MQTT namespace; no live business test documents"
+  },
+  "verified_at": "2026-10-14T17:36:21.080262+00:00"
+}

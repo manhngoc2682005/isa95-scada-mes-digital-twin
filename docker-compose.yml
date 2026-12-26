@@ -1,0 +1,165 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: industrial_mosquitto
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    networks:
+      - industrial_net
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: industrial_influxdb
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=Admin12345678!
+      - DOCKER_INFLUXDB_INIT_ORG=industrial_org
+      - DOCKER_INFLUXDB_INIT_BUCKET=industrial_iot
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=my-super-secret-admin-token-1234567890
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ ! -f /var/lib/influxdb2/influxd.bolt ]; then
+          rm -rf /etc/influxdb2/influx-configs /var/lib/influxdb2/influxd.sqlite /var/lib/influxdb2/engine
+        fi
+        exec /entrypoint.sh influxd
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    volumes:
+      - ./influxdb/data:/var/lib/influxdb2
+      - ./influxdb/config:/etc/influxdb2
+    networks:
+      - industrial_net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: industrial_grafana
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=Admin123!
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/data:/var/lib/grafana
+    depends_on:
+      - influxdb
+    networks:
+      - industrial_net
+
+  fuxa:
+    image: frangoteam/fuxa:latest
+    container_name: industrial_fuxa
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "1881:1881"
+    volumes:
+      - ./fuxa/data:/usr/src/app/FUXA/server/_appdata
+    depends_on:
+      - mosquitto
+    networks:
+      - industrial_net
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: industrial_nodered
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./nodered/data:/data
+    depends_on:
+      - mosquitto
+    networks:
+      - industrial_net
+
+  simulator:
+    build:
+      context: ./simulator
+      dockerfile: Dockerfile
+    container_name: industrial_simulator
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "4841:4841"
+    volumes:
+      - ./simulator:/app
+      - ./common:/app/common:ro
+      - ./runtime/mqtt-signing.key:/run/secrets/mqtt-signing.key:ro
+    environment:
+      - MQTT_BROKER=industrial_mosquitto
+      - MQTT_PORT=1883
+      - INFLUX_URL=http://influxdb:8086
+      - OPC_PORT=4841
+    depends_on:
+      - mosquitto
+      - influxdb
+    networks:
+      - industrial_net
+
+  mes_erp:
+    build:
+      context: ./mes_erp
+      dockerfile: Dockerfile
+    container_name: industrial_mes_erp
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "8050:8050"
+    volumes:
+      - ./mes_erp:/app
+      - ./common:/app/common:ro
+      - ./runtime/mqtt-signing.key:/run/secrets/mqtt-signing.key:ro
+    environment:
+      - MQTT_BROKER=industrial_mosquitto
+      - MQTT_PORT=1883
+      - INFLUX_URL=http://influxdb:8086
+    depends_on:
+      - mosquitto
+      - influxdb
+      - simulator
+    networks:
+      - industrial_net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: industrial_cloudflared
+    restart: unless-stopped
+    logging: *default-logging
+    command: tunnel --no-autoupdate --url http://industrial_mes_erp:8050
+    depends_on:
+      - mes_erp
+    networks:
+      - industrial_net
+
+networks:
+  industrial_net:
+    driver: bridge

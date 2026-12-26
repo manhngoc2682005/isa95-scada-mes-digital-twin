@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB_Flux
+    uid: P2C2B70520A8E42FD
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: true
+    jsonData:
+      version: Flux
+      organization: industrial_org
+      defaultBucket: industrial_iot
+    secureJsonData:
+      token: my-super-secret-admin-token-1234567890
+    editable: true

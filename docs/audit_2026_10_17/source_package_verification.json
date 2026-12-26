@@ -1,0 +1,8 @@
+{
+  "archive": "SCADA_MES_ERP_G5_handover_20261017.zip",
+  "sha256": "762163b399be7a9605956aee0ad1194d93d1f26432edbb0d1241f1cde7ff2753",
+  "crc_and_manifest_verified": true,
+  "fresh_extraction_python_compile": true,
+  "runtime_credentials_excluded": true,
+  "clean_machine_acceptance": false
+}

@@ -1,0 +1,33 @@
+{
+  "production_orders_preserved": true,
+  "inventory_preserved": true,
+  "stock_movements_preserved": true,
+  "lot_genealogy_preserved": true,
+  "integrity": "ok",
+  "foreign_key_violations": [],
+  "bootstrap_admin_count": 1,
+  "schema_tables": [
+    "inbox_snapshots",
+    "integration_events",
+    "outbox",
+    "security_audit",
+    "sessions"
+  ],
+  "health": {
+    "mqtt_connected": true,
+    "last_status": 1791978042.189432,
+    "historian": "REACHABLE",
+    "last_error": null,
+    "data_age_seconds": 0.4343898296356201,
+    "data_quality": "GOOD",
+    "version": "1.2.0",
+    "accounting_policy": "BACKFLUSH_PER_ATTEMPT",
+    "oee_scope": "EXECUTION"
+  },
+  "verified_at": "2026-10-14T11:40:42.622484+00:00",
+  "test_evidence": {
+    "unit_api_tests": "34 passed",
+    "http_mqtt_e2e": "PASS; delayed ACK retries across backend restart, RBAC/CSRF/logout, simulator restart/resume, stock dedup",
+    "scope": "Isolated database, key, checkpoint and MQTT topics; no production orders created"
+  }
+}
